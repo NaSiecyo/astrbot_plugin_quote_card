@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>语录工坊</title>
+  <style>
+    :root { --bg:#141418; --card:#1c1c22; --line:#2a2a33; --txt:#e8e8ee; --sub:#9a9aa6; --pri:#7c8cff; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--txt);
+           font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+    h2 { margin:0 0 12px; font-size:17px; }
+    .grid { display:grid; grid-template-columns: 340px 1fr; gap:16px; align-items:start; }
+    @media (max-width: 760px){ .grid{grid-template-columns:1fr} }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .panel + .panel { margin-top:14px; }
+    label.field { display:block; margin:10px 0 2px; color:var(--sub); font-size:12px; }
+    input[type=text], input[type=number], select {
+      width:100%; box-sizing:border-box; padding:8px 10px; margin-top:4px;
+      background:#111116; color:var(--txt); border:1px solid var(--line); border-radius:8px; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn { padding:8px 14px; border-radius:8px; border:1px solid var(--line);
+           background:#20202a; color:var(--txt); cursor:pointer; }
+    .btn.primary { background:var(--pri); border-color:var(--pri); color:#fff; }
+    .btn.ghost { background:transparent; }
+    .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+    #previewWrap { text-align:center; }
+    #previewImg { max-width:100%; border-radius:10px; border:1px solid var(--line); }
+    .hint { color:var(--sub); font-size:12px; margin-top:6px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+    th { color:var(--sub); font-weight:500; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+             background:#26262f; border:1px solid var(--line); color:var(--txt);
+             padding:8px 16px; border-radius:10px; opacity:0; transition:.25s; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <h2>语录工坊 <span style="font-size:12px;color:var(--sub)">v1.3.0 · nasiecyo</span></h2>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>样式</h2>
+        <div class="row2">
+          <label class="field">卡片宽度<input id="card_width" type="number" min="480" max="1600" /></label>
+          <label class="field">卡片高度<input id="card_height" type="number" min="320" max="1200" /></label>
+        </div>
+        <label class="field">头像宽度占比（0.2~0.6）<input id="avatar_ratio" type="number" step="0.05" min="0.2" max="0.6" /></label>
+        <div class="row2">
+          <label class="field">背景颜色<input id="bg_color" type="text" placeholder="#101014" /></label>
+          <label class="field">背景渐变终点（留空纯色）<input id="bg_gradient" type="text" placeholder="#1b1b26" /></label>
+        </div>
+        <div class="row2">
+          <label class="field">文字颜色<input id="text_color" type="text" placeholder="#FFFFFF" /></label>
+          <label class="field">署名颜色<input id="sig_color" type="text" placeholder="#D2D2D6" /></label>
+        </div>
+        <label class="field">自定义字体路径（留空用内置候选）<input id="font_path" type="text" spellcheck="false" /></label>
+        <div class="row2">
+          <label class="field">初始字号<input id="font_size" type="number" min="18" max="64" /></label>
+          <label class="field">头像→文字渐变过渡(px, 0 关闭)<input id="gradient_blend_px" type="number" min="0" max="300" /></label>
+        </div>
+        <label class="field">背景模式
+          <select id="bg_mode">
+            <option value="auto">auto · 随头像主题色（推荐）</option>
+            <option value="fixed">fixed · 使用下方固定颜色</option>
+          </select>
+        </label>
+        <label class="field"><input id="auto_text_color" type="checkbox" /> 文字颜色自动适配背景对比度</label>
+        <label class="field"><input id="font_bold" type="checkbox" /> 语录加粗</label>
+        <label class="field"><input id="avatar_fade" type="checkbox" /> 头像整体淡化（左实右虚）</label>
+        <label class="field">上传自定义字体（ttf/otf/ttc，≤20MB）
+          <input id="fontFile" type="file" accept=".ttf,.otf,.ttc" style="margin-top:4px" />
+        </label>
+        <div class="actions"><button id="fontUpBtn" class="btn" type="button">上传并应用字体</button></div>
+        <label class="field">默认署名昵称<input id="default_nickname" type="text" /></label>
+        <label class="field">默认头像（路径或 https 图片，QQ 头像不可用时）<input id="default_avatar" type="text" spellcheck="false" /></label>
+        <div class="actions">
+          <button id="saveBtn" class="btn primary" type="button">保存配置</button>
+          <button id="resetBtn" class="btn ghost" type="button">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>预览</h2>
+        <div id="previewWrap"><img id="previewImg" alt="预览" /></div>
+        <div class="row2">
+          <label class="field">预览语录<input id="pvText" type="text" value="把这句话记进语录里吧~" /></label>
+          <label class="field">预览昵称<input id="pvNick" type="text" value="白苓" /></label>
+        </div>
+        <div class="actions"><button id="pvBtn" class="btn" type="button">刷新预览</button></div>
+        <p class="hint">改动后点「刷新预览」即可看效果（未保存）；保存后正式生效。</p>
+      </div>
+    </div>
+
+      <div class="panel">
+        <h2>官方资料缓存桥 <span style="font-size:12px;color:var(--sub)">QQ 官方消息事件里的头像/昵称缓存</span></h2>
+        <div id="cacheBox" class="hint">加载中…</div>
+        <div class="actions"><button id="clearCacheBtn" class="btn ghost" type="button">清空缓存</button>
+        <button id="refreshCacheBtn" class="btn" type="button">刷新统计</button></div>
+        <p class="hint">机器人收到过的每条官方群消息都会按消息 ID 缓存作者头像与昵称（保留 7 天）；
+        引用这些消息生成语录时自动使用真实头像与昵称，未命中才走默认兜底。
+        需要群主在手机 QQ 给机器人开启「接收所有消息」。</p>
+        <p class="hint">权限模式在 AstrBot「插件配置 → 语录卡片 → permission」里设置：
+        all（所有人）/ admin（仅管理员）/ custom（管理员+白名单 custom_users）。</p>
+      </div>
+
+      <div class="panel">
+        <h2>已存语录 <span id="quoteTotal" style="font-size:12px;color:var(--sub)"></span></h2>
+      <div class="actions" style="margin-top:4px">
+        <select id="userFilter" style="max-width:200px"><option value="">全部用户</option></select>
+        <button id="refreshQuotesBtn" class="btn" type="button">刷新列表</button>
+        <button id="clearQuotesBtn" class="btn ghost" type="button">清空全部</button>
+      </div>
+      <table>
+        <thead><tr><th style="width:130px">昵称</th><th>语录</th><th style="width:70px">操作</th></tr></thead>
+        <tbody id="quotesBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/api/plugin/page/bridge-sdk.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

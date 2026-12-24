@@ -1,0 +1,45 @@
+{
+  "style": {
+    "type": "object",
+    "description": "卡片样式",
+    "items": {
+      "card_width": {"description": "卡片宽度（px）", "type": "int", "default": 800, "min": 480, "max": 1600, "hint": "建议 720~1200"},
+      "card_height": {"description": "卡片高度（px）", "type": "int", "default": 450, "min": 320, "max": 1200, "hint": "建议 420~900"},
+      "avatar_ratio": {"description": "头像区宽度占比", "type": "float", "default": 0.34, "min": 0.2, "max": 0.6, "hint": "越小头像越窄、文字区越宽（0.34 推荐）"},
+      "bg_color": {"description": "右侧背景颜色", "type": "string", "default": "#101014", "hint": "十六进制颜色，如 #101014"},
+      "bg_gradient": {"description": "背景渐变终点颜色", "type": "string", "default": "", "hint": "留空为纯色；填十六进制则背景从 bg_color 渐变到该色（上→下）"},
+      "text_color": {"description": "语录文字颜色", "type": "string", "default": "#FFFFFF"},
+      "sig_color": {"description": "署名颜色", "type": "string", "default": "#D2D2D6"},
+      "font_path": {"description": "自定义字体文件路径", "type": "string", "default": "", "hint": "留空用内置候选（文泉驿微米黑/Noto CJK）；填服务器上的 .ttf/.otf/.ttc 绝对路径"},
+      "font_size": {"description": "初始字号", "type": "int", "default": 34, "min": 18, "max": 64, "hint": "文本放不下时会自动缩小"},
+      "font_bold": {"description": "语录加粗", "type": "bool", "default": true},
+      "gradient_blend_px": {"description": "头像→文字渐变过渡宽度（px）", "type": "int", "default": 80, "min": 0, "max": 300, "hint": "0 关闭；>0 时头像右缘向背景色柔和过渡"},
+      "avatar_fade": {"description": "头像整体淡化（左实右虚）", "type": "bool", "default": false, "hint": "开启后头像右侧渐隐，与背景融为一体"},
+      "bg_mode": {"description": "背景模式", "type": "string", "default": "auto", "options": ["auto", "fixed"], "hint": "auto=背景随头像主题色自动生成；fixed=使用下方固定颜色"},
+      "auto_text_color": {"description": "文字颜色自动适配背景", "type": "bool", "default": true, "hint": "bg_mode=auto 时按背景亮度自动选白/黑文字，避免突兀"}
+    }
+  },
+  "perm": {
+    "type": "object",
+    "description": "权限系统",
+    "items": {
+      "mode": {"description": "权限模式", "type": "string", "default": "all", "options": ["all", "admin", "custom"], "hint": "all=所有人可用；admin=仅 AstrBot 管理员；custom=管理员+下方白名单"},
+      "custom_users": {"description": "白名单用户 ID", "type": "list", "default": [], "hint": "custom 模式下放行的用户：QQ 数字号或平台 openid，每行一个"}
+    }
+  },
+  "avatar": {
+    "type": "object",
+    "description": "头像与署名回退",
+    "items": {
+      "default_nickname": {"description": "默认署名昵称", "type": "string", "default": "用户", "hint": "引用里拿不到昵称时使用（QQ 官方平台的引用不带昵称）"},
+      "default_avatar": {"description": "默认头像图片", "type": "string", "default": "", "hint": "服务器本地路径或 https 图片 URL；QQ 数字头像不可用时使用，留空则用昵称首字渐变"}
+    }
+  },
+  "store": {
+    "type": "object",
+    "description": "存档",
+    "items": {
+      "limit": {"description": "语录存档上限", "type": "int", "default": 500, "min": 50, "max": 5000}
+    }
+  }
+}

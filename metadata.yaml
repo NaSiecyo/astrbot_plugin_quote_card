@@ -1,0 +1,30 @@
+name: astrbot_plugin_quote_card
+display_name: 语录卡片
+short_desc: 引用消息生成语录卡片；官方消息缓存桥自动补全真实头像与昵称；WebUI 语录工坊
+desc: >-
+  在引用某条消息的状态下发送「/记录语录」，插件会提取被引用的文本、发送者昵称与头像，
+  生成一张左头像右文本、右下角带「--- 用户名」的语录卡片图并发送到当前会话；
+  同时把语录存档，支持 /随机语录 与 /语录数。
+  头像对 QQ 数字 ID 使用官方头像接口，无法获取时回退为昵称首字渐变头像。
+author: nasiecyo
+version: "1.3.6"
+repo: https://github.com/nasiecyo/astrbot_plugin_quote_card
+category: utility
+tags:
+  - 语录
+  - 图片生成
+  - 引用
+  - WebUI
+astrbot_version: ">=4.16,<5"
+support_platforms:
+  - aiocqhttp
+  - qq_official
+  - qq_official_webhook
+  - telegram
+  - webchat
+views:
+  - name: studio
+    target: plugin_page
+    title: 语录工坊
+    description: 自定义卡片样式（尺寸/背景/字体/颜色/渐变过渡/头像回退）并实时预览，管理已存语录
+
