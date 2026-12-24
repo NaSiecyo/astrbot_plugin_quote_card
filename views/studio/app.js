@@ -17,19 +17,35 @@
     t._timer = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
 
+  // 归一化：Dashboard 桥接层返回的是解包后的内层 data，
+  // 原生 fetch 返回完整信封 {status, message, data} —— 统一成信封，避免前端判空错位。
+  function normalizeResponse(res) {
+    if (res && typeof res === "object" && !("data" in res)) {
+      return { status: "ok", message: "", data: res };
+    }
+    return res;
+  }
   async function apiGet(endpoint, params) {
-    if (bridge && bridge.apiGet) return await bridge.apiGet(endpoint, params || {});
-    var q = new URLSearchParams(params || {});
-    var r = await fetch("/api/v1/plugins/extensions/astrbot_plugin_quote_card/" + endpoint + "?" + q.toString());
-    return await r.json();
+    var res;
+    if (bridge && bridge.apiGet) res = await bridge.apiGet(endpoint, params || {});
+    else {
+      var q = new URLSearchParams(params || {});
+      var r = await fetch("/api/v1/plugins/extensions/astrbot_plugin_quote_card/" + endpoint + "?" + q.toString());
+      res = await r.json();
+    }
+    return normalizeResponse(res);
   }
   async function apiPost(endpoint, body) {
-    if (bridge && bridge.apiPost) return await bridge.apiPost(endpoint, body || {});
-    var r = await fetch("/api/v1/plugins/extensions/astrbot_plugin_quote_card/" + endpoint, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body || {}),
-    });
-    return await r.json();
+    var res;
+    if (bridge && bridge.apiPost) res = await bridge.apiPost(endpoint, body || {});
+    else {
+      var r = await fetch("/api/v1/plugins/extensions/astrbot_plugin_quote_card/" + endpoint, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {}),
+      });
+      res = await r.json();
+    }
+    return normalizeResponse(res);
   }
 
   function fillForm(cfg) {
